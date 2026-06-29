@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://c8kplayer3d01"]
+[gd_scene load_steps=22 format=3 uid="uid://c8kplayer3d01"]
 
 [ext_resource type="Script" path="res://scripts/Player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/KillcamUI.gd" id="2_killcam"]
@@ -31,6 +31,14 @@ shader_parameter/aspect_ratio = 1.777
 [sub_resource type="BoxMesh" id="BoxMesh_weapon"]
 size = Vector3(0.08, 0.08, 0.35)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skin"]
+albedo_color = Color(0.88, 0.74, 0.62, 1)
+roughness = 0.82
+metallic = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+size = Vector3(0.07, 0.055, 0.22)
+
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 1
 collision_mask = 3
@@ -48,18 +56,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_player")
 
 [node name="Head" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 current = true
 fov = 90.0
 near = 0.05
 far = 4000.0
 
-[node name="WeaponPivot" type="Node3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.2, -0.5)
+[node name="WeaponPivot" type="Node3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.25, -0.5)
 
-[node name="WeaponMesh" type="MeshInstance3D" parent="Head/WeaponPivot"]
+[node name="ViewArms" type="Node3D" parent="Head/Camera3D/WeaponPivot"]
+
+[node name="RightArm" type="MeshInstance3D" parent="Head/Camera3D/WeaponPivot/ViewArms"]
+transform = Transform3D(0.984808, 0.0, 0.173648, 0.0, 1.0, 0.0, -0.173648, 0.0, 0.984808, 0.15, -0.3, -0.35)
+mesh = SubResource("BoxMesh_arm")
+surface_material_override/0 = SubResource("StandardMaterial3D_skin")
+cast_shadow = 0
+
+[node name="LeftArm" type="MeshInstance3D" parent="Head/Camera3D/WeaponPivot/ViewArms"]
+transform = Transform3D(0.906308, -0.060399, 0.417885, 0.0, 0.990268, 0.139173, -0.422618, -0.126139, 0.897452, -0.1, -0.35, -0.45)
+mesh = SubResource("BoxMesh_arm")
+surface_material_override/0 = SubResource("StandardMaterial3D_skin")
+cast_shadow = 0
+
+[node name="WeaponMesh" type="MeshInstance3D" parent="Head/Camera3D/WeaponPivot"]
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
 mesh = SubResource("BoxMesh_weapon")

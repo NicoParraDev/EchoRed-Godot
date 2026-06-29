@@ -1,7 +1,7 @@
-[gd_scene format=3 uid="uid://btestlevel001"]
+[gd_scene load_steps=15 format=3 uid="uid://btestlevel001"]
 
-[ext_resource type="PackedScene" uid="uid://c8kplayer3d01" path="res://scenes/Player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://denemyplaceholder" path="res://scenes/EnemyPlaceholder.tscn" id="2_enemy"]
+[ext_resource type="Script" path="res://scripts/TestLevel.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://c8kplayer3d01" path="res://scenes/Player.tscn" id="2_player"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.22, 0.45, 0.82, 1)
@@ -70,6 +70,9 @@ size = Vector3(3.0, 4.0, 0.5)
 size = Vector3(2.5, 1.2, 0.5)
 
 [node name="TestLevel" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
@@ -154,12 +157,9 @@ shape = SubResource("BoxShape3D_wall_autovault")
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 10)
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 10)
 spawn_point = NodePath("../SpawnPoint")
-
-[node name="EnemyPlaceholder" parent="." instance=ExtResource("2_enemy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 2)
 
 [node name="DebugHUD" type="CanvasLayer" parent="."]
 layer = 1
@@ -178,4 +178,4 @@ text = "EchoRed — TestLevel
 WASD mover | Shift sprint | C slide | Ctrl dive/crouch
 E/Space parkour | Click izq. disparar | Click der. scope sniper
 1-9 cambiar arma | R recargar | G granada
-Acércate al enemigo rojo para probar hitmarker y killcam"
+5 enemigos EWN con IA: patrulla, cobertura, flanqueo y voces"

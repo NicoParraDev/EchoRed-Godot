@@ -30,7 +30,7 @@ func shoot() -> bool:
 	ammo -= 1
 	_sync_player_ammo()
 
-	var camera := owner.get_node("Head/Camera3D") as Camera3D
+	var camera := weapon_owner.get_node("Head/Camera3D") as Camera3D
 	var origin := camera.global_position
 	var direction := -camera.global_transform.basis.z.normalized()
 
@@ -39,8 +39,8 @@ func shoot() -> bool:
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if not _enemy_is_alive(node):
 			continue
-		var to_enemy := node.global_position + Vector3(0.0, 0.9, 0.0) - origin
-		var dist := to_enemy.length()
+		var to_enemy: Vector3 = (node as Node3D).global_position + Vector3(0.0, 0.9, 0.0) - origin
+		var dist: float = to_enemy.length()
 		if dist > MELEE_RANGE:
 			continue
 		if direction.dot(to_enemy.normalized()) < 0.5:
@@ -50,7 +50,7 @@ func shoot() -> bool:
 			best_enemy = node
 
 	if best_enemy:
-		var hit_point := best_enemy.global_position + Vector3(0.0, 0.9, 0.0)
+		var hit_point: Vector3 = (best_enemy as Node3D).global_position + Vector3(0.0, 0.9, 0.0)
 		var hit_type := _detect_hit_type(hit_point, best_enemy)
 		var was_alive := _enemy_is_alive(best_enemy)
 		_apply_damage_to_enemy(best_enemy, damage)

@@ -35,21 +35,19 @@ func shoot() -> bool:
 	ammo -= 1
 	_sync_player_ammo()
 
-	var camera := owner.get_node("Head/Camera3D") as Camera3D
+	var camera := weapon_owner.get_node("Head/Camera3D") as Camera3D
 	var origin := camera.global_position
 	var forward := -camera.global_transform.basis.z.normalized()
 	var right := camera.global_transform.basis.x
 	var up := camera.global_transform.basis.y
 
 	var pellet_damage := damage / float(pellets)
-	var hit_confirmed := false
 
 	for _i in pellets:
 		var spread_x := randf_range(-spread, spread)
 		var spread_y := randf_range(-spread, spread)
 		var direction := (forward + right * spread_x + up * spread_y).normalized()
-		if _fire_pellet(origin, direction, pellet_damage):
-			hit_confirmed = true
+		_fire_pellet(origin, direction, pellet_damage)
 
 	_apply_recoil()
 	fired.emit()
@@ -57,9 +55,9 @@ func shoot() -> bool:
 
 
 func _apply_recoil() -> void:
-	if owner == null:
+	if weapon_owner == null:
 		return
-	var pivot := owner.weapon_pivot
+	var pivot := weapon_owner.weapon_pivot
 	if pivot == null:
 		return
 	var kick := recoil * 0.015
@@ -67,19 +65,3 @@ func _apply_recoil() -> void:
 	var tween := create_tween()
 	tween.tween_property(pivot, "position:y", base_y - kick, 0.1)
 	tween.tween_property(pivot, "position:y", base_y, 0.2)
-
-
-func _fire_pellet(origin: Vector3, direction: Vector3, pellet_damage: float) -> bool:
-	var hit := _raycast(origin, direction, max_range * 0.65)
-	if hit.is_empty():
-		return false
-	var enemy := _resolve_enemy(hit.get("collider"))
-	if enemy == null:
-		return false
-	var hit_type := _detect_hit_type(hit.position, enemy)
-	var was_alive := _enemy_is_alive(enemy)
-	_apply_damage_to_enemy(enemy, pellet_damage)
-	_notify_hit(hit_type, pellet_damage)
-	if was_alive and not _enemy_is_alive(enemy):
-		_notify_hit("kill", pellet_damage)
-	return true

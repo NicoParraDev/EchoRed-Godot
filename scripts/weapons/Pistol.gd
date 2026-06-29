@@ -1,12 +1,12 @@
 extends WeaponBase
 class_name Pistol
 
+@export var classic: bool = true
+
+
 func _ready() -> void:
 	_apply_variant()
 	super._ready()
-
-
-@export var classic: bool = true
 
 
 func _apply_variant() -> void:
@@ -31,8 +31,8 @@ func _apply_variant() -> void:
 
 
 func play_reload_animation() -> void:
-	if owner and owner.head:
+	if weapon_owner and weapon_owner.head:
 		var tween := create_tween()
-		var y := owner.head.position.y
-		tween.tween_property(owner.head, "position:y", y - 0.3, 0.12)
-		tween.tween_property(owner.head, "position:y", y, 0.12)
+		var y := weapon_owner.head.position.y
+		tween.tween_property(weapon_owner.head, "position:y", y - 0.3, 0.12)
+		tween.tween_property(weapon_owner.head, "position:y", y, 0.12)

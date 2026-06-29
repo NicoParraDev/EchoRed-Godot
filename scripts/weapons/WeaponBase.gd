@@ -18,15 +18,15 @@ signal fired
 @export var requires_aim: bool = false
 @export var max_range: float = 120.0
 @export_file("*.glb") var model_path: String = ""
-@export var model_scale: float = 1.0
+@export var model_scale: float = 0.3
 @export var model_offset: Vector3 = Vector3(0.0, 0.0, -0.15)
-@export var model_rotation_deg: Vector3 = Vector3.ZERO
+@export var model_rotation_deg: Vector3 = Vector3(0.0, -90.0, 0.0)
 
 var ammo: int = 0
 var reloading: bool = false
 
-var owner: Player
-var _hud: HUD
+var weapon_owner: Player
+var weapon_hud: HUD
 var _last_shot_ms: float = 0.0
 var _model_root: Node3D
 
@@ -36,8 +36,8 @@ func _ready() -> void:
 
 
 func setup(player: Player) -> void:
-	owner = player
-	_hud = player.get_node_or_null("HUD") as HUD
+	weapon_owner = player
+	weapon_hud = player.get_node_or_null("HUD") as HUD
 	_sync_player_ammo()
 
 
@@ -79,11 +79,11 @@ func get_display_name() -> String:
 
 
 func can_shoot() -> bool:
-	if owner == null or owner.dead:
+	if weapon_owner == null or weapon_owner.dead:
 		return false
 	if reloading or ammo <= 0:
 		return false
-	if requires_aim and not owner.aiming:
+	if requires_aim and not weapon_owner.aiming:
 		return false
 	return _time_since_last_shot() >= shoot_cooldown
 
@@ -102,7 +102,7 @@ func shoot() -> bool:
 	ammo -= 1
 	_sync_player_ammo()
 
-	var camera := owner.get_node("Head/Camera3D") as Camera3D
+	var camera := weapon_owner.get_node("Head/Camera3D") as Camera3D
 	var origin := camera.global_position
 	var direction := -camera.global_transform.basis.z.normalized()
 
@@ -113,7 +113,7 @@ func shoot() -> bool:
 
 
 func reload() -> void:
-	if reloading or ammo >= mag_size or owner == null or owner.dead:
+	if reloading or ammo >= mag_size or weapon_owner == null or weapon_owner.dead:
 		return
 	reloading = true
 	_sync_player_reload(true)
@@ -138,12 +138,15 @@ func _fire_hitscan(origin: Vector3, direction: Vector3) -> void:
 	if hit.is_empty():
 		return
 
+	var hit_point: Vector3 = hit.position
+	var hit_normal: Vector3 = hit.get("normal", Vector3.UP)
+	_spawn_impact_fx(hit_point, hit_normal)
+
 	var collider = hit.get("collider")
 	var enemy := _resolve_enemy(collider)
 	if enemy == null:
 		return
 
-	var hit_point: Vector3 = hit.position
 	var hit_type := _detect_hit_type(hit_point, enemy)
 	var final_damage := _calculate_damage(hit_type)
 	var was_alive := _enemy_is_alive(enemy)
@@ -155,25 +158,27 @@ func _fire_hitscan(origin: Vector3, direction: Vector3) -> void:
 		_notify_hit("kill", final_damage)
 
 
-func _fire_pellet(origin: Vector3, direction: Vector3, pellet_damage: float) -> void:
+func _fire_pellet(origin: Vector3, direction: Vector3, pellet_damage: float) -> bool:
 	var hit := _raycast(origin, direction, max_range * 0.65)
 	if hit.is_empty():
-		return
+		return false
+	_spawn_impact_fx(hit.position, hit.get("normal", Vector3.UP))
 	var enemy := _resolve_enemy(hit.get("collider"))
 	if enemy == null:
-		return
+		return false
 	var hit_type := _detect_hit_type(hit.position, enemy)
 	var was_alive := _enemy_is_alive(enemy)
 	_apply_damage_to_enemy(enemy, pellet_damage)
 	_notify_hit(hit_type, pellet_damage)
 	if was_alive and not _enemy_is_alive(enemy):
 		_notify_hit("kill", pellet_damage)
+	return true
 
 
 func _raycast(origin: Vector3, direction: Vector3, distance: float) -> Dictionary:
-	var space := owner.get_world_3d().direct_space_state
+	var space := weapon_owner.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * distance)
-	query.exclude = [owner.get_rid()]
+	query.exclude = [weapon_owner.get_rid()]
 	query.collision_mask = 6  # world (2) + enemies (4)
 	return space.intersect_ray(query)
 
@@ -208,6 +213,8 @@ func _calculate_damage(hit_type: String) -> float:
 
 
 func _enemy_is_alive(enemy: Node) -> bool:
+	if enemy is EnemyAI:
+		return (enemy as EnemyAI).alive
 	if enemy is EnemyPlaceholder:
 		return (enemy as EnemyPlaceholder).alive
 	return enemy.get("alive") != false
@@ -215,18 +222,27 @@ func _enemy_is_alive(enemy: Node) -> bool:
 
 func _apply_damage_to_enemy(enemy: Node, amount: float) -> void:
 	if enemy.has_method("take_damage"):
-		enemy.take_damage(amount)
+		var attacker_pos := weapon_owner.global_position if weapon_owner else Vector3.ZERO
+		enemy.take_damage(amount, attacker_pos)
+
+
+func _spawn_impact_fx(point: Vector3, normal: Vector3) -> void:
+	if weapon_owner == null:
+		return
+	var world := weapon_owner.get_parent()
+	if world:
+		ImpactFX.spawn(world, point, normal)
 
 
 func _notify_hit(hit_type: String, amount: float) -> void:
-	if _hud:
-		_hud.show_hit(hit_type, amount)
+	if weapon_hud:
+		weapon_hud.show_hit(hit_type, amount)
 
 
 func _apply_recoil() -> void:
-	if owner == null:
+	if weapon_owner == null:
 		return
-	var pivot := owner.weapon_pivot
+	var pivot := weapon_owner.weapon_pivot
 	if pivot == null:
 		return
 	var kick := recoil * 0.01
@@ -240,15 +256,15 @@ func _time_since_last_shot() -> float:
 
 
 func _sync_player_ammo() -> void:
-	if owner == null:
+	if weapon_owner == null:
 		return
-	owner.weapon_ammo = ammo
-	owner.weapon_mag_size = mag_size
-	owner.current_weapon_name = weapon_name
+	weapon_owner.weapon_ammo = ammo
+	weapon_owner.weapon_mag_size = mag_size
+	weapon_owner.current_weapon_name = weapon_name
 	ammo_changed.emit(ammo, mag_size)
 
 
 func _sync_player_reload(is_reloading: bool) -> void:
-	if owner:
-		owner.weapon_reloading = is_reloading
+	if weapon_owner:
+		weapon_owner.weapon_reloading = is_reloading
 	reloading_changed.emit(is_reloading)

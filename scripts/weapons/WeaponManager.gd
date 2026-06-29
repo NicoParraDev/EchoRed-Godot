@@ -1,19 +1,18 @@
-extends WeaponBase
+extends Node
 class_name WeaponManager
 
 ## Gestiona el arsenal del jugador y el input de disparo/recarga.
+## No hereda WeaponBase — evita conflictos con propiedades de Node y de armas.
 
 @export var starting_weapon_index: int = 3  # Sniper por defecto en TestLevel
 
-var owner: Player
+var weapon_owner: Player
 var _weapons: Array[WeaponBase] = []
 var _current_index: int = 0
-var _hud: HUD
 
 
 func setup(player: Player) -> void:
-	owner = player
-	_hud = player.get_node_or_null("HUD") as HUD
+	weapon_owner = player
 	_weapons.clear()
 	for child in get_children():
 		if child is WeaponBase:
@@ -39,9 +38,9 @@ func get_current_weapon() -> WeaponBase:
 	return _weapons[_current_index]
 
 
-func process_fire(delta: float) -> void:
+func process_fire(_delta: float) -> void:
 	var weapon := get_current_weapon()
-	if weapon == null or owner == null or owner.dead:
+	if weapon == null or weapon_owner == null or weapon_owner.dead:
 		return
 
 	if Input.is_action_just_pressed("reload"):
@@ -85,14 +84,14 @@ func _activate_weapon(index: int) -> void:
 	_current_index = index
 	for i in _weapons.size():
 		_weapons[i].set_view_visible(i == index)
-	if owner and owner.grenade_weapon:
-		owner.grenade_weapon.set_view_visible(false)
+	if weapon_owner and weapon_owner.grenade_weapon:
+		weapon_owner.grenade_weapon.set_view_visible(false)
 	var weapon := _weapons[index]
 	weapon._sync_player_ammo()
-	if owner.aiming and not weapon.requires_aim:
-		owner.aiming = false
-		if owner.camera:
-			owner.camera.fov = Player.DEFAULT_FOV
+	if weapon_owner.aiming and not weapon.requires_aim:
+		weapon_owner.aiming = false
+		if weapon_owner.camera:
+			weapon_owner.camera.fov = Player.DEFAULT_FOV
 
 
 func on_respawn() -> void:

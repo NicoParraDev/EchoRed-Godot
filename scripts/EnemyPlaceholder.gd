@@ -78,7 +78,7 @@ func _shoot_at_player() -> void:
 	_player.take_damage(damage_torso, global_position)
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, _attacker_position: Vector3 = Vector3.ZERO) -> void:
 	if not alive:
 		return
 	health -= amount

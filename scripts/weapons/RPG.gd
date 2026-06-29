@@ -30,12 +30,12 @@ func shoot() -> bool:
 	ammo -= 1
 	_sync_player_ammo()
 
-	var camera := owner.get_node("Head/Camera3D") as Camera3D
+	var camera := weapon_owner.get_node("Head/Camera3D") as Camera3D
 	var origin := camera.global_position
 	var direction := -camera.global_transform.basis.z.normalized()
 	var hit := _raycast(origin, direction, max_range)
 
-	var explosion_point := hit.position if not hit.is_empty() else origin + direction * max_range
+	var explosion_point: Vector3 = hit.position if not hit.is_empty() else origin + direction * max_range
 	_explode_at(explosion_point)
 	_apply_recoil()
 	fired.emit()
@@ -53,7 +53,7 @@ func _explode_at(point: Vector3) -> void:
 			if was_alive and not _enemy_is_alive(node):
 				_notify_hit("kill", damage)
 
-	if owner:
-		var dist := owner.global_position.distance_to(point)
+	if weapon_owner:
+		var dist := weapon_owner.global_position.distance_to(point)
 		if dist <= EXPLOSION_RADIUS:
-			owner.take_damage(damage * 0.25, point)
+			weapon_owner.take_damage(damage * 0.25, point)

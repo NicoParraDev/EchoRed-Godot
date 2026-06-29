@@ -30,7 +30,7 @@ const ACCELERATION := 12.0
 const DECELERATION := 18.0
 
 # --- Stance heights (player.py) ---
-const STAND_HEIGHT := 1.7
+const STAND_HEIGHT := 1.6
 const CROUCH_HEIGHT := 1.0
 const PRONE_HEIGHT := 0.4
 const CAPSULE_RADIUS := 0.4
@@ -82,6 +82,7 @@ const SCOPE_FOV_INITIAL := 10
 const SCOPE_FOV_STEP := 3
 const MAX_BREATH_TIME := 5.0
 const SWAY_SPEED := 0.3
+const WEAPON_PIVOT_BASE := Vector3(0.15, -0.25, -0.5)
 
 # --- Camera FOV dynamics (camera_system.py — non-sniper) ---
 const FOV_WALK := 75.0
@@ -109,7 +110,7 @@ var weapon_reloading: bool = false
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
-@onready var weapon_pivot: Node3D = $Head/WeaponPivot
+@onready var weapon_pivot: Node3D = $Head/Camera3D/WeaponPivot
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var grenade_weapon: GrenadeWeapon = $GrenadeWeapon
@@ -207,7 +208,11 @@ func _ready() -> void:
 
 	_apply_stance_collision()
 
+	if weapon_pivot:
+		weapon_pivot.position = WEAPON_PIVOT_BASE
+
 	if weapon_manager:
+		weapon_manager.starting_weapon_index = GameState.starting_weapon_index
 		weapon_manager.setup(self)
 	if grenade_weapon:
 		grenade_weapon.setup(self)
@@ -1015,8 +1020,9 @@ func _update_sniper_sway(delta: float) -> void:
 	camera.position.x = _sway_offset.x
 	camera.position.y = _sway_offset.y
 	weapon_pivot.rotation.z = deg_to_rad(_sway_rotation_z)
-	weapon_pivot.position.x = _sway_offset.x * 1.5
-	weapon_pivot.position.y = _sway_offset.y * 1.5
+	weapon_pivot.position.x = WEAPON_PIVOT_BASE.x + _sway_offset.x * 1.5
+	weapon_pivot.position.y = WEAPON_PIVOT_BASE.y + _sway_offset.y * 1.5
+	weapon_pivot.position.z = WEAPON_PIVOT_BASE.z
 
 
 func _reset_sway() -> void:
@@ -1027,8 +1033,7 @@ func _reset_sway() -> void:
 		camera.position.y = 0.0
 	if weapon_pivot:
 		weapon_pivot.rotation.z = 0.0
-		weapon_pivot.position.x = 0.0
-		weapon_pivot.position.y = 0.0
+		weapon_pivot.position = WEAPON_PIVOT_BASE
 
 
 func _update_camera_fov(delta: float) -> void:
