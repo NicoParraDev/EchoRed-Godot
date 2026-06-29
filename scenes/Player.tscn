@@ -1,0 +1,238 @@
+[gd_scene load_steps=20 format=3 uid="uid://c8kplayer3d01"]
+
+[ext_resource type="Script" path="res://scripts/Player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/KillcamUI.gd" id="2_killcam"]
+[ext_resource type="Script" path="res://scripts/ScopeOverlay.gd" id="3_scope"]
+[ext_resource type="Shader" path="res://shaders/scope_vignette.gdshader" id="4_shader"]
+[ext_resource type="PackedScene" uid="uid://cechoredhud01" path="res://scenes/HUD.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/weapons/WeaponManager.gd" id="6_wm"]
+[ext_resource type="Script" path="res://scripts/weapons/Pistol.gd" id="7_pistol"]
+[ext_resource type="Script" path="res://scripts/weapons/AssaultRifle.gd" id="8_ar"]
+[ext_resource type="Script" path="res://scripts/weapons/SMG.gd" id="9_smg"]
+[ext_resource type="Script" path="res://scripts/weapons/SniperRifle.gd" id="10_sniper"]
+[ext_resource type="Script" path="res://scripts/weapons/Shotgun.gd" id="11_shotgun"]
+[ext_resource type="Script" path="res://scripts/weapons/Crossbow.gd" id="12_crossbow"]
+[ext_resource type="Script" path="res://scripts/weapons/LMG.gd" id="13_lmg"]
+[ext_resource type="Script" path="res://scripts/weapons/Revolver.gd" id="14_revolver"]
+[ext_resource type="Script" path="res://scripts/weapons/RPG.gd" id="15_rpg"]
+[ext_resource type="Script" path="res://scripts/weapons/Melee.gd" id="16_melee"]
+[ext_resource type="Script" path="res://scripts/weapons/GrenadeWeapon.gd" id="17_grenade"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_scope"]
+shader = ExtResource("4_shader")
+shader_parameter/inner_radius = 0.38
+shader_parameter/softness = 0.06
+shader_parameter/aspect_ratio = 1.777
+
+[sub_resource type="BoxMesh" id="BoxMesh_weapon"]
+size = Vector3(0.08, 0.08, 0.35)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 1
+collision_mask = 3
+floor_stop_on_slope = true
+floor_max_angle = 0.785398
+script = ExtResource("1_player")
+current_weapon_name = "mosin-nagant"
+weapon_ammo = 5
+weapon_mag_size = 5
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+current = true
+fov = 90.0
+near = 0.05
+far = 4000.0
+
+[node name="WeaponPivot" type="Node3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.2, -0.5)
+
+[node name="WeaponMesh" type="MeshInstance3D" parent="Head/WeaponPivot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
+mesh = SubResource("BoxMesh_weapon")
+
+[node name="KillcamUI" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("2_killcam")
+
+[node name="Overlay" type="ColorRect" parent="KillcamUI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.47)
+
+[node name="Flashback" type="ColorRect" parent="KillcamUI"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Center" type="CenterContainer" parent="KillcamUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="KillcamUI/Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="DeathText" type="Label" parent="KillcamUI/Center/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.15, 0.15, 1)
+theme_override_font_sizes/font_size = 48
+text = "MUERTO"
+horizontal_alignment = 1
+
+[node name="Countdown" type="Label" parent="KillcamUI/Center/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 120
+text = "4"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="KillcamUI/Center/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Presiona R para Respawn Inmediato
+Presiona ESC para Menú"
+horizontal_alignment = 1
+
+[node name="ScopeOverlay" type="CanvasLayer" parent="."]
+visible = false
+layer = 5
+script = ExtResource("3_scope")
+
+[node name="Vignette" type="ColorRect" parent="ScopeOverlay"]
+material = SubResource("ShaderMaterial_scope")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Reticle" type="Control" parent="ScopeOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ZoomPanel" type="Control" parent="ScopeOverlay"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -120.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ZoomLine" type="ColorRect" parent="ScopeOverlay/ZoomPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.0
+offset_top = -180.0
+offset_right = 1.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0.55)
+
+[node name="ZoomMarker" type="ColorRect" parent="ScopeOverlay/ZoomPanel"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 8.0
+offset_right = 40.0
+offset_bottom = 20.0
+color = Color(1, 0, 0, 1)
+
+[node name="ZoomLabels" type="VBoxContainer" parent="ScopeOverlay/ZoomPanel"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = 80.0
+offset_right = -8.0
+offset_bottom = -80.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="WeaponManager" type="Node" parent="."]
+script = ExtResource("6_wm")
+starting_weapon_index = 3
+
+[node name="Pistol" type="Node" parent="WeaponManager"]
+script = ExtResource("7_pistol")
+
+[node name="AssaultRifle" type="Node" parent="WeaponManager"]
+script = ExtResource("8_ar")
+
+[node name="SMG" type="Node" parent="WeaponManager"]
+script = ExtResource("9_smg")
+
+[node name="SniperRifle" type="Node" parent="WeaponManager"]
+script = ExtResource("10_sniper")
+
+[node name="Shotgun" type="Node" parent="WeaponManager"]
+script = ExtResource("11_shotgun")
+
+[node name="Crossbow" type="Node" parent="WeaponManager"]
+script = ExtResource("12_crossbow")
+
+[node name="LMG" type="Node" parent="WeaponManager"]
+script = ExtResource("13_lmg")
+
+[node name="Revolver" type="Node" parent="WeaponManager"]
+script = ExtResource("14_revolver")
+
+[node name="RPG" type="Node" parent="WeaponManager"]
+script = ExtResource("15_rpg")
+
+[node name="Melee" type="Node" parent="WeaponManager"]
+script = ExtResource("16_melee")
+
+[node name="GrenadeWeapon" type="Node" parent="."]
+script = ExtResource("17_grenade")

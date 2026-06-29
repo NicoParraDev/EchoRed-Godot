@@ -1,0 +1,302 @@
+[gd_scene format=3 uid="uid://cechoredhud01"]
+
+[ext_resource type="Script" path="res://scripts/HUD.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/hud/health_icon.png" id="2_health_icon"]
+[ext_resource type="Texture2D" path="res://assets/hud/ammo_background.png" id="3_ammo_bg"]
+
+[node name="HUD" type="CanvasLayer"]
+layer = 8
+script = ExtResource("1_hud")
+
+[node name="BloodLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DamageLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crosshair" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HLine" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_left = -16.0
+offset_top = -1.0
+offset_right = 16.0
+offset_bottom = 1.0
+color = Color(1, 1, 1, 0.78)
+
+[node name="VLine" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -16.0
+offset_right = 1.0
+offset_bottom = 16.0
+color = Color(1, 1, 1, 0.78)
+
+[node name="Hitmarker" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Top" type="ColorRect" parent="Hitmarker"]
+layout_mode = 0
+offset_left = -2.0
+offset_top = -28.0
+offset_right = 2.0
+offset_bottom = -12.0
+color = Color(1, 1, 1, 1)
+
+[node name="Bottom" type="ColorRect" parent="Hitmarker"]
+layout_mode = 0
+offset_left = -2.0
+offset_top = 12.0
+offset_right = 2.0
+offset_bottom = 28.0
+color = Color(1, 1, 1, 1)
+
+[node name="Left" type="ColorRect" parent="Hitmarker"]
+layout_mode = 0
+offset_left = -28.0
+offset_top = -2.0
+offset_right = -12.0
+offset_bottom = 2.0
+color = Color(1, 1, 1, 1)
+
+[node name="Right" type="ColorRect" parent="Hitmarker"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = -2.0
+offset_right = 28.0
+offset_bottom = 2.0
+color = Color(1, 1, 1, 1)
+
+[node name="HealthPanel" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -88.0
+offset_right = 300.0
+offset_bottom = -24.0
+grow_vertical = 0
+
+[node name="HealthIcon" type="TextureRect" parent="HealthPanel"]
+layout_mode = 0
+offset_top = 8.0
+offset_right = 56.0
+offset_bottom = 64.0
+texture = ExtResource("2_health_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthBorder" type="ColorRect" parent="HealthPanel"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 28.0
+offset_right = 314.0
+offset_bottom = 40.0
+color = Color(0, 1, 0, 0.78)
+
+[node name="HealthBar" type="ColorRect" parent="HealthPanel"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 28.0
+offset_right = 314.0
+offset_bottom = 40.0
+color = Color(0, 1, 0, 1)
+
+[node name="HealthDamageOverlay" type="ColorRect" parent="HealthPanel"]
+visible = false
+layout_mode = 0
+offset_left = 64.0
+offset_top = 28.0
+offset_right = 314.0
+offset_bottom = 40.0
+color = Color(1, 0, 0, 0.6)
+
+[node name="HealthText" type="Label" parent="HealthPanel"]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 16.0
+offset_right = 276.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 22
+text = "100"
+horizontal_alignment = 2
+
+[node name="AmmoPanel" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -120.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="AmmoBg" type="TextureRect" parent="AmmoPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_ammo_bg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponIcon" type="TextureRect" parent="AmmoPanel"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 72.0
+offset_bottom = 56.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AmmoText" type="Label" parent="AmmoPanel"]
+layout_mode = 0
+offset_left = 88.0
+offset_top = 20.0
+offset_right = 140.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 28
+text = "5"
+
+[node name="AmmoSeparator" type="Label" parent="AmmoPanel"]
+layout_mode = 0
+offset_left = 148.0
+offset_top = 24.0
+offset_right = 164.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 0.78)
+theme_override_font_sizes/font_size = 22
+text = "/"
+
+[node name="MaxAmmoText" type="Label" parent="AmmoPanel"]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 24.0
+offset_right = 220.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(0.62, 0.62, 0.62, 0.7)
+theme_override_font_sizes/font_size = 22
+text = "5"
+
+[node name="WeaponName" type="Label" parent="AmmoPanel"]
+layout_mode = 0
+offset_left = 88.0
+offset_top = 58.0
+offset_right = 300.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 14
+text = "MOSIN-NAGANT"
+
+[node name="StatusPanel" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -72.0
+offset_right = 120.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="MovementIcon" type="TextureRect" parent="StatusPanel"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusSep" type="Label" parent="StatusPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "/"
+
+[node name="StanceIcon" type="TextureRect" parent="StatusPanel"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemiesPanel" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="EnemyDot" type="ColorRect" parent="EnemiesPanel"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+color = Color(1, 0.15, 0.15, 1)
+
+[node name="EnemiesText" type="Label" parent="EnemiesPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "0"
+
+[node name="ReloadText" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = 48.0
+offset_right = 120.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 26
+text = "¡RECARGA!"
+horizontal_alignment = 1
